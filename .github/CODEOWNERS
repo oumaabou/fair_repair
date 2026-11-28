@@ -1,0 +1,14 @@
+# Replace each placeholder with the person's GitHub username, e.g. @octocat.
+# Owners are asked to review PRs that touch their folders.
+
+/mobile/            @DAKUTSUKI_GITHUB
+/backend/           @GOLDHERALD_GITHUB
+/web/               @GOLDHERALD_GITHUB
+/ai/                @FEVER_GITHUB
+/pitch/             @FEVER_GITHUB
+/infra/             @DOME_GITHUB
+/research/          @DOME_GITHUB
+/.github/           @DOME_GITHUB
+
+# The contract affects everyone
+/docs/api-contract.md  @GOLDHERALD_GITHUB @FEVER_GITHUB @DAKUTSUKI_GITHUB

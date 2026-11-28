@@ -1,0 +1,12 @@
+# Starting guesses. Tune against ai/eval/ results:
+# cases marked "confident" should actually be right at least this often.
+
+confident_min: 0.70        # top cause at or above this → status: confident
+needs_more_min: 0.40       # between this and confident_min → ask for more input
+max_follow_up_rounds: 2    # after this, status: inconclusive
+
+sound:
+  unclear_below: 0.50      # sound model top class below this → treat sound as "unclear"
+
+image:
+  ignore_if_quality: poor  # blurry/dark photos don't count as evidence

@@ -1,0 +1,61 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+local.settings.json
+
+# Node / JS
+node_modules/
+dist/
+build/
+.next/
+out/
+.expo/
+.turbo/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Mobile builds
+*.apk
+*.aab
+*.ipa
+ios/Pods/
+
+# ML data and models (stored in Azure Blob / Azure ML, not git)
+ai/sound-model/data/clips/
+ai/sound-model/data/raw/
+ai/sound-model/outputs/
+*.wav
+*.mp3
+*.m4a
+*.pt
+*.onnx
+*.pkl
+*.joblib
+mlruns/
+
+# Research data with personal info (keep in shared drive, not git)
+research/interviews/recordings/
+research/interviews/notes-raw/
+research/survey/raw-responses/
+
+# Pitch media (large files)
+pitch/video/*.mp4
+pitch/video/*.mov
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

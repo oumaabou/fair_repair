@@ -1,0 +1,9 @@
+numpy
+pandas
+scikit-learn
+librosa
+soundfile
+joblib
+# Only for the stronger "ast" embedder:
+# torch
+# transformers

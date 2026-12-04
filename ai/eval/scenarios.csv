@@ -1,7 +1,7 @@
-id,description,has_audio,has_photo,expected_cause,expected_status,notes
-S001,"Squeals loudly for a minute after starting on cold mornings",yes,no,belt_squeal,confident,
-S002,"Grinding noise when I press the brake pedal",yes,no,brake_noise,confident,
-S003,"Car won't start, I hear rapid clicking",yes,no,starter_click,confident,
+id,description,has_audio,has_photo,expected_repair_type,expected_status,notes
+S001,"Squeals loudly for a minute after starting on cold mornings",yes,no,squealing_belt,confident,
+S002,"Grinding noise when I press the brake pedal",yes,no,brake_grinding,confident,
+S003,"Car won't start, I hear rapid clicking",yes,no,battery_starter_click,confident,
 S004,"Orange engine light came on yesterday",no,yes,check_engine_light,confident,
 S005,"Dark spots under the front of my car in the morning",no,yes,oil_leak,confident,
 S006,"Weird noise sometimes",no,no,,needs_more,"vague: should ask a follow-up"

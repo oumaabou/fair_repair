@@ -1,6 +1,7 @@
 # <Problem name>
 
-**repairType ids:** <e.g. serpentine_belt_replacement, tensioner_replacement>
+**repairType (canonical, from the API contract):** <one of brake_grinding, squealing_belt, battery_starter_click, check_engine_light, oil_leak, other>
+**Specific repairs within it (for pricing detail):** <e.g. serpentine_belt_replacement, tensioner_replacement>
 
 ## Symptoms
 

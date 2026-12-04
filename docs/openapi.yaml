@@ -1,0 +1,520 @@
+openapi: 3.0.3
+info:
+  title: Fair Repair API
+  version: 1.0.0
+  description: |
+    Finalized API contract for the Fair Repair mobile app and backend (Dec 2, 2026 checkpoint).
+    Owned by Goldherald. Changes after Dec 2, 2026 require team agreement.
+servers:
+  - url: http://localhost:4010
+    description: Local Prism mock server
+  - url: https://api-dev.fairrepair.app
+    description: Azure Container Apps (dev/staging)
+
+tags:
+  - name: Uploads
+    description: Short-lived Blob Storage upload links
+  - name: Reports
+    description: Driver problem reports and AI diagnosis
+  - name: Shops
+    description: Local repair shops and fair-price ranges
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              example:
+                status: ok
+                mode: mock
+                timestamp: '2026-12-02T17:00:00Z'
+
+  /uploads/url:
+    post:
+      tags: [Uploads]
+      summary: Request a short-lived upload URL for audio, photo, or video
+      description: Returns a pre-signed Azure Blob Storage SAS URL so the mobile app uploads media directly.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRequest'
+            example:
+              mediaType: audio
+              contentType: audio/m4a
+              sizeBytes: 245760
+      responses:
+        '200':
+          description: Upload URL generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlResponse'
+              example:
+                uploadUrl: https://fairrepairstorage.blob.core.windows.net/uploads/rep-audio-9f3a.m4a?sv=2024-08-04&se=2026-12-04T12%3A15%3A00Z&sr=b&sp=cw&sig=MOCK_SAS_SIGNATURE
+                blobUrl: https://fairrepairstorage.blob.core.windows.net/uploads/rep-audio-9f3a.m4a
+                expiresAt: '2026-12-04T12:15:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /reports:
+    post:
+      tags: [Reports]
+      summary: Submit a car problem report
+      description: Accepts any combination of text, audio, photos, or video and starts diagnosis.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReportRequest'
+            example:
+              text: Grinding metal noise from front right wheel whenever I brake at low speed.
+              audioUrl: https://fairrepairstorage.blob.core.windows.net/uploads/rep-audio-9f3a.m4a
+              imageUrls:
+                - https://fairrepairstorage.blob.core.windows.net/uploads/rep-photo-1a2b.jpg
+              lat: 30.2672
+              lng: -97.7431
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateReportResponse'
+              example:
+                reportId: rep_01JEX9K2M7Q4B8V1W3Z5N6P8R0
+                status: processing
+                createdAt: '2026-12-04T12:05:10Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /reports/{id}/diagnosis:
+    get:
+      tags: [Reports]
+      summary: Get diagnosis for a report
+      description: Poll this endpoint until status is "completed" or "failed".
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: rep_01JEX9K2M7Q4B8V1W3Z5N6P8R0
+      responses:
+        '200':
+          description: Diagnosis status and result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosisResponse'
+              example:
+                reportId: rep_01JEX9K2M7Q4B8V1W3Z5N6P8R0
+                status: completed
+                repairType: brake_grinding
+                causes:
+                  - name: Worn brake pads (metal-on-metal)
+                    confidence: 0.84
+                    severity: high
+                    safeToDrive: false
+                    summary: Grinding when braking usually means the pad friction material is gone and the backing plate is scraping the rotor.
+                  - name: Scored or warped brake rotor
+                    confidence: 0.62
+                    severity: medium
+                    safeToDrive: false
+                    summary: Metal-on-metal contact often damages the rotor surface, requiring resurfacing or replacement alongside pads.
+                  - name: Trapped debris between pad and rotor
+                    confidence: 0.18
+                    severity: low
+                    safeToDrive: true
+                    summary: A small stone or rust flake can cause temporary grinding without major wear.
+                questions:
+                  - Can you show me the remaining pad thickness in millimeters?
+                  - Do the rotors actually need replacement, or can they be resurfaced?
+                  - Is this quote for one axle (front) or both axles?
+                  - Does the quote include brake fluid flush or is that an add-on?
+                  - I've seen front brake pad and rotor replacement in this area usually costs $280 to $460 — what's included in your price?
+                fairPriceHint:
+                  low: 280
+                  high: 460
+                  median: 365
+                  currency: USD
+                disclaimer: This is an AI-assisted estimate, not a certified inspection. Confirm all findings with a licensed mechanic before approving work.
+                createdAt: '2026-12-04T12:05:18Z'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /shops:
+    get:
+      tags: [Shops]
+      summary: Find repair shops and fair-price range for a repair
+      parameters:
+        - name: repair
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/RepairType'
+          example: brake_grinding
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+          example: 30.2672
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+          example: -97.7431
+        - name: radiusMiles
+          in: query
+          required: false
+          schema:
+            type: number
+            default: 25
+          example: 15
+      responses:
+        '200':
+          description: Matching shops sorted by distance and price, plus fair-price range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopSearchResponse'
+              example:
+                repair: brake_grinding
+                fairPriceRange:
+                  low: 280
+                  high: 460
+                  median: 365
+                  quoteCount: 18
+                  currency: USD
+                shops:
+                  - id: shop_austin_01
+                    name: Lone Star Brake & Tire
+                    address: 1420 S Congress Ave, Austin, TX 78704
+                    phone: '+1-512-555-0142'
+                    lat: 30.2495
+                    lng: -97.7498
+                    distanceMiles: 1.3
+                    quotedPriceUsd: 320
+                    quoteDate: '2026-12-15'
+                    source: phone_quote
+                  - id: shop_austin_02
+                    name: Barton Creek Auto Care
+                    address: 2805 S Lamar Blvd, Austin, TX 78704
+                    phone: '+1-512-555-0198'
+                    lat: 30.2421
+                    lng: -97.7812
+                    distanceMiles: 2.9
+                    quotedPriceUsd: 375
+                    quoteDate: '2026-12-16'
+                    source: online_form
+                  - id: shop_austin_03
+                    name: Capitol City Mechanics
+                    address: 410 E 5th St, Austin, TX 78701
+                    phone: '+1-512-555-0115'
+                    lat: 30.2658
+                    lng: -97.7385
+                    distanceMiles: 0.4
+                    quotedPriceUsd: 440
+                    quoteDate: '2026-12-14'
+                    source: phone_quote
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /reports/{id}/outcome:
+    post:
+      tags: [Reports]
+      summary: Submit the real quote or repair outcome after visiting a shop
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: rep_01JEX9K2M7Q4B8V1W3Z5N6P8R0
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutcomeRequest'
+            example:
+              shopId: shop_austin_01
+              shopName: Lone Star Brake & Tire
+              repairType: brake_grinding
+              quotedPriceUsd: 340
+              workPerformed: Replaced front brake pads and resurfaced both front rotors.
+              notes: Mechanic showed me the worn pads; no extra upsells.
+      responses:
+        '201':
+          description: Outcome recorded and fair-price dataset updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutcomeResponse'
+              example:
+                outcomeId: out_01JEY2A9C3D4E5F6G7H8J9K0L1
+                reportId: rep_01JEX9K2M7Q4B8V1W3Z5N6P8R0
+                updatedFairPriceRange:
+                  low: 285
+                  high: 455
+                  median: 360
+                  quoteCount: 19
+                  currency: USD
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  schemas:
+    RepairType:
+      type: string
+      description: Canonical MVP problem identifiers plus fallback for general issues.
+      enum:
+        - brake_grinding
+        - squealing_belt
+        - battery_starter_click
+        - check_engine_light
+        - oil_leak
+        - other
+
+    UploadUrlRequest:
+      type: object
+      required: [mediaType, contentType, sizeBytes]
+      properties:
+        mediaType:
+          type: string
+          enum: [audio, image, video]
+        contentType:
+          type: string
+          example: audio/m4a
+        sizeBytes:
+          type: integer
+          minimum: 1
+          maximum: 52428800
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadUrl, blobUrl, expiresAt]
+      properties:
+        uploadUrl:
+          type: string
+          format: uri
+        blobUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+
+    CreateReportRequest:
+      type: object
+      description: At least one of text, audioUrl, imageUrls, or videoUrl must be provided.
+      properties:
+        text:
+          type: string
+          maxLength: 2000
+        audioUrl:
+          type: string
+          format: uri
+        imageUrls:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: uri
+        videoUrl:
+          type: string
+          format: uri
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+
+    CreateReportResponse:
+      type: object
+      required: [reportId, status, createdAt]
+      properties:
+        reportId:
+          type: string
+        status:
+          type: string
+          enum: [processing, completed, failed]
+        createdAt:
+          type: string
+          format: date-time
+
+    Cause:
+      type: object
+      required: [name, confidence, severity, safeToDrive, summary]
+      properties:
+        name:
+          type: string
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        severity:
+          type: string
+          enum: [low, medium, high]
+        safeToDrive:
+          type: boolean
+        summary:
+          type: string
+
+    FairPriceRange:
+      type: object
+      required: [low, high, median, currency]
+      properties:
+        low:
+          type: number
+        high:
+          type: number
+        median:
+          type: number
+        quoteCount:
+          type: integer
+        currency:
+          type: string
+          default: USD
+
+    DiagnosisResponse:
+      type: object
+      required: [reportId, status, disclaimer, createdAt]
+      properties:
+        reportId:
+          type: string
+        status:
+          type: string
+          enum: [processing, completed, failed]
+        repairType:
+          $ref: '#/components/schemas/RepairType'
+        causes:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/Cause'
+        questions:
+          type: array
+          items:
+            type: string
+        fairPriceHint:
+          $ref: '#/components/schemas/FairPriceRange'
+        disclaimer:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ShopItem:
+      type: object
+      required: [id, name, address, phone, lat, lng, distanceMiles, quotedPriceUsd]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        distanceMiles:
+          type: number
+        quotedPriceUsd:
+          type: number
+        quoteDate:
+          type: string
+          format: date
+        source:
+          type: string
+
+    ShopSearchResponse:
+      type: object
+      required: [repair, fairPriceRange, shops]
+      properties:
+        repair:
+          $ref: '#/components/schemas/RepairType'
+        fairPriceRange:
+          $ref: '#/components/schemas/FairPriceRange'
+        shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShopItem'
+
+    OutcomeRequest:
+      type: object
+      required: [shopName, repairType, quotedPriceUsd]
+      properties:
+        shopId:
+          type: string
+        shopName:
+          type: string
+        repairType:
+          $ref: '#/components/schemas/RepairType'
+        quotedPriceUsd:
+          type: number
+          minimum: 0
+        workPerformed:
+          type: string
+        notes:
+          type: string
+
+    OutcomeResponse:
+      type: object
+      required: [outcomeId, reportId, updatedFairPriceRange]
+      properties:
+        outcomeId:
+          type: string
+        reportId:
+          type: string
+        updatedFairPriceRange:
+          $ref: '#/components/schemas/FairPriceRange'
+
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Invalid request payload or query parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: BAD_REQUEST
+            message: Missing required parameter 'repair'.
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: NOT_FOUND
+            message: Report not found.

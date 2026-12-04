@@ -1,0 +1,12 @@
+{
+  "worn_out_brakes": "brake_noise",
+  "normal_brakes": "normal",
+  "serpentine_belt": "belt_squeal",
+  "dead_battery": "starter_click",
+  "normal_engine_idle": "normal",
+  "normal_engine_startup": "normal",
+  "bad_ignition": "skip",
+  "low_oil": "skip",
+  "power_steering": "skip",
+  "combined": "skip"
+}

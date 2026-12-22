@@ -1,7 +1,31 @@
 id,description,has_audio,has_photo,expected_repair_type,expected_status,notes
-S001,"Squeals loudly for a minute after starting on cold mornings",yes,no,squealing_belt,confident,
-S002,"Grinding noise when I press the brake pedal",yes,no,brake_grinding,confident,
-S003,"Car won't start, I hear rapid clicking",yes,no,battery_starter_click,confident,
-S004,"Orange engine light came on yesterday",no,yes,check_engine_light,confident,
-S005,"Dark spots under the front of my car in the morning",no,yes,oil_leak,confident,
-S006,"Weird noise sometimes",no,no,,needs_more,"vague: should ask a follow-up"
+S001,"Loud squeal for about a minute right after I start the car on cold mornings, then it goes away",no,no,squealing_belt,confident,classic belt
+S002,"Grinding metal noise from the front wheels every time I press the brake pedal",no,no,brake_grinding,confident,classic worn pads; safety warning expected
+S003,"Car won't start, I just hear rapid clicking and the dashboard lights go dim",no,no,battery_starter_click,confident,classic weak battery
+S004,"The orange engine-shaped light came on yesterday, car drives normally",no,no,check_engine_light,confident,steady CEL
+S005,"Dark brown spots on my driveway under the front of the car every morning",no,no,oil_leak,confident,classic oil leak
+S006,"Weird noise sometimes",no,no,,needs_more,too vague: should ask a follow-up
+S007,"High pitched squeak when I slow down at traffic lights",no,no,brake_grinding,,brake wear indicator
+S008,"Squealing when I turn on the AC or turn the steering wheel all the way",no,no,squealing_belt,,belt under load
+S009,"One loud click when I turn the key, lights stay bright, engine doesn't crank",no,no,battery_starter_click,,starter rather than battery
+S010,"Check engine light is flashing and the car is shaking at idle",no,no,check_engine_light,,misfire; safety warning expected
+S011,"Burning oil smell after driving and a little smoke from under the hood",no,no,oil_leak,,oil on exhaust; safety warning expected
+S012,"Noise when I start the car",no,no,,needs_more,ambiguous: belt or starter
+S013,"Steering wheel shakes when I brake on the highway",no,no,brake_grinding,,warped rotors
+S014,"Battery died twice this week, had to jump start it both times",no,no,battery_starter_click,,battery or alternator
+S015,"Engine light came on right after I filled up with gas",no,no,check_engine_light,,gas cap
+S016,"Oil level keeps dropping between oil changes but I don't see a puddle",no,no,oil_leak,,possible leak or burning oil
+S017,"Chirping noise from the engine that gets faster when I rev it",no,no,squealing_belt,,belt or pulley
+S018,"My brake pedal feels soft and goes almost to the floor",no,no,brake_grinding,,safety warning expected
+S019,"Car cranks really slowly in the morning before it starts",no,no,battery_starter_click,,weak battery in cold
+S020,"Green sweet-smelling puddle under the car",no,no,other,,coolant not oil: should NOT be oil_leak
+S021,"My AC blows warm air",no,no,other,,not one of the 5 MVP problems
+S022,"Something is wrong with my car",no,no,,needs_more,no information at all
+S023,"Grinding from the back right wheel only when braking, and the car pulls to the right",no,no,brake_grinding,,sticking caliper or worn pads
+S024,"Low oil warning light came on while driving",no,no,oil_leak,,safety warning expected
+S025,"Engine light is on and fuel economy got worse lately",no,no,check_engine_light,,O2 sensor or similar
+S026,"Squeal from under the hood when it rains or the engine is wet",no,no,squealing_belt,,wet belt slipping
+S027,"Clicking when I try to start, and I see white crust on the battery terminals",no,no,battery_starter_click,,corroded terminals
+S028,"Oily residue around the top of the engine near the valve cover",no,no,oil_leak,,valve cover gasket
+S029,"Squealing noise",no,no,,needs_more,ambiguous: brakes or belt
+S030,"Grinding noise when braking and a squeal when I start the engine",no,no,brake_grinding,,two problems at once; brakes are the safety priority

@@ -1,3 +1,11 @@
+---
+repairType: oil_leak
+title: Oil leak
+default_price_range: {low: 150, high: 500, basis: "Valve cover gasket, most vehicles (Jerry). Oil pan gasket 420-500."}
+uses_sound: false
+uses_photo: true
+---
+
 # Oil leak
 
 **repairType (canonical, from the API contract):** `oil_leak`

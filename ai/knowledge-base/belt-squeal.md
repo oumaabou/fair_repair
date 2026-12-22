@@ -1,3 +1,11 @@
+---
+repairType: squealing_belt
+title: Squealing serpentine belt
+default_price_range: {low: 146, high: 203, basis: "Serpentine belt replacement (RepairPal average). Belt + tensioner 155-295."}
+uses_sound: true
+uses_photo: true
+---
+
 # Squealing serpentine belt
 
 **repairType (canonical, from the API contract):** `squealing_belt`

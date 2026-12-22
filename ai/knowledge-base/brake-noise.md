@@ -1,3 +1,11 @@
+---
+repairType: brake_grinding
+title: Brake grinding / squeal
+default_price_range: {low: 250, high: 500, basis: "Pads + rotors, one axle (AAA). Pads only can be 100-300."}
+uses_sound: true
+uses_photo: false
+---
+
 # Brake grinding / squeal
 
 **repairType (canonical, from the API contract):** `brake_grinding`

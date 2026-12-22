@@ -1,0 +1,8 @@
+azure-functions
+openai>=1.40
+azure-search-documents
+pyyaml
+requests
+imageio-ffmpeg
+# tests
+pytest

@@ -1,3 +1,11 @@
+---
+repairType: battery_starter_click
+title: Battery / starter click
+default_price_range: {low: 115, high: 281, basis: "Battery replacement (Thumbtack). A starter costs more: about 350-1,200."}
+uses_sound: true
+uses_photo: true
+---
+
 # Battery / starter click (car won't start)
 
 **repairType (canonical, from the API contract):** `battery_starter_click`

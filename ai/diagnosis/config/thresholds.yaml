@@ -1,12 +1,27 @@
-# Starting guesses. Tune against ai/eval/ results:
-# cases marked "confident" should actually be right at least this often.
+# Honest-mode settings. Tune these against ai/eval/ results, never by feel:
+# cases marked "confident" should actually be right at least `confident_min` of the time.
 
-confident_min: 0.70        # top cause at or above this → status: confident
-needs_more_min: 0.40       # between this and confident_min → ask for more input
-max_follow_up_rounds: 2    # after this, status: inconclusive
+confident_min: 0.70        # top cause at or above this (and clearly ahead) -> confidenceStatus: confident
+needs_more_min: 0.40       # below this with nothing useful left to ask -> inconclusive straight away
+min_margin: 0.15           # top cause must beat the runner-up by this much, else ask a question that separates them
+max_follow_up_rounds: 2    # after this many follow-ups, a not-confident result becomes inconclusive
+single_source_cap: 0.75    # one kind of evidence alone can never score above this
+
+# How much one piece of evidence can add, by source and strength.
+# Combined across sources as 1 - prod(1 - s); within one source only the strongest counts.
+strength:
+  text:     {strong: 0.70, weak: 0.30}
+  followup: {strong: 0.65, weak: 0.30}
+  photo:    {strong: 0.70, weak: 0.35}
+  video:    {strong: 0.70, weak: 0.35}
+contradiction_factor: 0.6  # each contradicting piece of evidence multiplies confidence by this
 
 sound:
-  unclear_below: 0.50      # sound model top class below this → treat sound as "unclear"
+  unclear_below: 0.50      # sound model top class below this -> sound treated as "unclear" (adds nothing)
+  normal_penalty: 0.5      # if the sound model hears a healthy engine, sound-type causes are scaled by (1 - this * p_normal)
 
 image:
   ignore_if_quality: poor  # blurry/dark photos don't count as evidence
+
+voice:
+  min_words: 5             # an audio clip whose transcript has at least this many words is a voice note, not an engine sound

@@ -1,3 +1,11 @@
+---
+repairType: check_engine_light
+title: Check-engine light
+default_price_range: {low: 122, high: 179, basis: "Diagnosis & testing (RepairPal). The repair price depends on the code."}
+uses_sound: false
+uses_photo: true
+---
+
 # Check-engine light
 
 **repairType (canonical, from the API contract):** `check_engine_light`

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { COLORS } from "@/constants/ui";
+import { useTheme } from "@/theme";
 
 interface ScreenHeaderProps {
   title: string;
@@ -8,6 +8,7 @@ interface ScreenHeaderProps {
 
 export function ScreenHeader({ title }: ScreenHeaderProps) {
   const router = useRouter();
+  const { colors } = useTheme();
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -22,11 +23,18 @@ export function ScreenHeader({ title }: ScreenHeaderProps) {
       <Pressable
         onPress={handleBack}
         hitSlop={10}
-        style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.backButton,
+          { backgroundColor: colors.elevated, borderColor: colors.border },
+          pressed && styles.pressed,
+        ]}
       >
-        <Text style={styles.backArrow}>←</Text>
+        <Text style={[styles.backArrow, { color: colors.textPrimary }]}>←</Text>
       </Pressable>
-      <Text style={styles.title} numberOfLines={1}>
+      <Text
+        style={[styles.title, { color: colors.textPrimary }]}
+        numberOfLines={1}
+      >
         {title}
       </Text>
     </View>
@@ -45,7 +53,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: COLORS.slateBg,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -55,13 +63,11 @@ const styles = StyleSheet.create({
   backArrow: {
     fontSize: 20,
     fontWeight: "700",
-    color: COLORS.textPrimary,
     lineHeight: 22,
   },
   title: {
     flex: 1,
     fontSize: 22,
     fontWeight: "800",
-    color: COLORS.textPrimary,
   },
 });

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { pollDiagnosis } from "@/api/client";
 import { isRepairType } from "@/constants/problemTypes";
-import { COLORS, sharedStyles } from "@/constants/ui";
+import { useTheme, type ThemeColors } from "@/theme";
 import type { RepairType } from "@/types/api";
 
 const PROCESSING_STEPS = [
@@ -21,6 +21,9 @@ const PROCESSING_STEPS = [
 
 export default function ProcessingScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const params = useLocalSearchParams<{
     reportId?: string;
     repairType?: string;
@@ -59,16 +62,16 @@ export default function ProcessingScreen() {
   }, [repairType, reportId, router]);
 
   return (
-    <View style={sharedStyles.safeArea}>
+    <View style={styles.safeArea}>
       <ScrollView
-        style={sharedStyles.scrollView}
+        style={styles.scrollView}
         contentContainerStyle={styles.centerScroll}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[sharedStyles.card, styles.card]}>
+        <View style={styles.card}>
           <ActivityIndicator
             size="large"
-            color={COLORS.primary}
+            color={colors.accent}
             style={styles.spinner}
           />
           <Text style={styles.title}>Analyzing Your Report</Text>
@@ -111,7 +114,7 @@ export default function ProcessingScreen() {
             }
             style={({ pressed }) => [
               styles.fallbackLink,
-              pressed && sharedStyles.pressed,
+              pressed && styles.pressed,
             ]}
           >
             <Text style={styles.fallbackLinkText}>Continue to Results →</Text>
@@ -122,76 +125,93 @@ export default function ProcessingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  centerScroll: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 18,
-    paddingTop: 12,
-    paddingBottom: 20,
-  },
-  card: {
-    alignItems: "center",
-    paddingVertical: 28,
-    paddingHorizontal: 20,
-  },
-  spinner: {
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: COLORS.textPrimary,
-    marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    marginBottom: 24,
-  },
-  stepsList: {
-    width: "100%",
-    gap: 14,
-    marginBottom: 24,
-  },
-  stepRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: COLORS.slateBg,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-  },
-  stepDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: COLORS.border,
-  },
-  stepDotCurrent: {
-    backgroundColor: COLORS.primary,
-  },
-  stepDotDone: {
-    backgroundColor: COLORS.greenText,
-  },
-  stepText: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: COLORS.textMuted,
-    flex: 1,
-  },
-  stepTextActive: {
-    color: COLORS.textPrimary,
-    fontWeight: "600",
-  },
-  fallbackLink: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-  fallbackLinkText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: COLORS.primary,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    centerScroll: {
+      flexGrow: 1,
+      justifyContent: "center",
+      paddingHorizontal: 18,
+      paddingTop: 12,
+      paddingBottom: 20,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      paddingVertical: 28,
+      paddingHorizontal: 20,
+    },
+    spinner: {
+      marginBottom: 16,
+    },
+    title: {
+      fontSize: 22,
+      fontWeight: "800",
+      color: colors.textPrimary,
+      marginBottom: 6,
+    },
+    subtitle: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      marginBottom: 24,
+    },
+    stepsList: {
+      width: "100%",
+      gap: 14,
+      marginBottom: 24,
+    },
+    stepRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      backgroundColor: colors.elevated,
+      paddingVertical: 12,
+      paddingHorizontal: 14,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    stepDot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: colors.border,
+    },
+    stepDotCurrent: {
+      backgroundColor: colors.accent,
+    },
+    stepDotDone: {
+      backgroundColor: colors.success,
+    },
+    stepText: {
+      fontSize: 14,
+      fontWeight: "500",
+      color: colors.textMuted,
+      flex: 1,
+    },
+    stepTextActive: {
+      color: colors.textPrimary,
+      fontWeight: "600",
+    },
+    fallbackLink: {
+      paddingVertical: 8,
+      paddingHorizontal: 12,
+    },
+    fallbackLinkText: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.accent,
+    },
+    pressed: {
+      opacity: 0.8,
+    },
+  });

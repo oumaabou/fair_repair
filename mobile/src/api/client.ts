@@ -202,8 +202,14 @@ export async function submitFollowUp(
 ): Promise<FollowUpResponse> {
   if (API_CONFIG.USE_MOCK_DATA) {
     const base = getMockDiagnosis(reportId, repairType);
+    const boostedCauses = (base.causes ?? []).map((cause, index) =>
+      index === 0
+        ? { ...cause, confidence: Math.min(0.98, Number((cause.confidence + 0.18).toFixed(2))) }
+        : cause
+    );
     return {
       ...base,
+      causes: boostedCauses,
       confidenceStatus: "confident",
       followUp: undefined,
       evidence: [
